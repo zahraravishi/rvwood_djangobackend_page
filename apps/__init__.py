@@ -1,0 +1,1 @@
+"""RV Wood Django applications."""

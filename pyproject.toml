@@ -1,0 +1,47 @@
+[project]
+name = "rvwood-django-backend"
+version = "0.1.0"
+description = "Django replacement backend for RV Wood"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "Django>=5.2,<5.3",
+    "djangorestframework>=3.17,<3.18",
+    "django-redis>=6,<7",
+    "drf-spectacular>=0.29,<0.30",
+    "gunicorn>=23,<24",
+    "psycopg[binary]>=3.2,<4",
+    "django-environ>=0.14,<0.15",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=5.2,<5.3",
+    "djangorestframework-stubs>=3.16,<3.17",
+    "mypy>=1.18,<2",
+    "pytest>=9,<10",
+    "pytest-django>=4.11,<5",
+    "ruff>=0.14,<0.15",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "rvwood.settings.test"
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers"
+markers = ["postgresql: requires a real PostgreSQL integration database"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "DJ"]
+ignore = ["DJ001", "DJ008"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict = true
+exclude = [".venv"]
+
+[tool.django-stubs]
+django_settings_module = "rvwood.settings.test"

@@ -1,0 +1,873 @@
+openapi: 3.0.3
+info:
+  title: RV Wood Django API
+  version: v1
+paths:
+  /api/v1/admin/products:
+    post:
+      operationId: admin_products_create
+      description: Temporary admin boundary; replace AllowAny when admin auth/RBAC
+        is implemented.
+      tags:
+      - Admin Products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreProductRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCreateSuccess'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: The write raced a database constraint.
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: The product aggregate is invalid.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: An unexpected server error occurred.
+  /api/v1/admin/products/{product}:
+    get:
+      operationId: admin_products_retrieve
+      description: Temporary admin boundary; replace AllowAny when admin auth/RBAC
+        is implemented.
+      parameters:
+      - in: path
+        name: product
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Admin Products
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetailSuccess'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: The product does not exist.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: An unexpected server error occurred.
+    patch:
+      operationId: admin_products_partial_update
+      description: Temporary admin boundary; replace AllowAny when admin auth/RBAC
+        is implemented.
+      parameters:
+      - in: path
+        name: product
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Admin Products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUpdateProductRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductUpdateSuccess'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: The product does not exist.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: The write raced a database constraint.
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: The supplied changes are invalid.
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: An unexpected server error occurred.
+  /api/v1/ping:
+    get:
+      operationId: api_v1_ping_retrieve
+      tags:
+      - api
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PingSuccess'
+          description: ''
+  /ready:
+    get:
+      operationId: ready_retrieve
+      tags:
+      - ready
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessSuccess'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: A required dependency is unavailable.
+  /up:
+    get:
+      operationId: up_retrieve
+      tags:
+      - up
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LivenessSuccess'
+          description: ''
+components:
+  schemas:
+    BlankEnum:
+      enum:
+      - ''
+    CategorySummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        slug:
+          type: string
+          maxLength: 180
+      required:
+      - id
+      - name
+      - slug
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        details:
+          type: object
+          additionalProperties: {}
+      required:
+      - code
+      - message
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - error
+      - meta
+    FulfillmentTypeEnum:
+      enum:
+      - ready_made
+      - made_to_order
+      type: string
+      description: |-
+        * `ready_made` - Ready Made
+        * `made_to_order` - Made To Order
+    HealthData:
+      type: object
+      properties:
+        service:
+          type: string
+        status:
+          type: string
+        version:
+          type: string
+        dependencies:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - service
+      - status
+    ImageWriteRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        product_variant_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        variant_sku:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 80
+        path:
+          type: string
+          minLength: 1
+          maxLength: 255
+        alt_text:
+          type: string
+          nullable: true
+          maxLength: 255
+        sort_order:
+          type: integer
+          minimum: 0
+        is_primary:
+          type: boolean
+    InventoryRead:
+      type: object
+      properties:
+        track_inventory:
+          type: boolean
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        reserved_quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        low_stock_threshold:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        allow_backorder:
+          type: boolean
+    InventoryWriteRequest:
+      type: object
+      properties:
+        track_inventory:
+          type: boolean
+        quantity:
+          type: integer
+          minimum: 0
+        low_stock_threshold:
+          type: integer
+          minimum: 0
+        allow_backorder:
+          type: boolean
+    LivenessSuccess:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HealthData'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - data
+      - meta
+    MeasurementUnitEnum:
+      enum:
+      - millimeter
+      - centimeter
+      - meter
+      type: string
+      description: |-
+        * `millimeter` - Millimeter
+        * `centimeter` - Centimeter
+        * `meter` - Meter
+    NullEnum:
+      enum:
+      - null
+    PatchedUpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 220
+        short_description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        description:
+          type: string
+          nullable: true
+          maxLength: 50000
+        technical_specifications:
+          nullable: true
+        care_instructions:
+          type: string
+          nullable: true
+          maxLength: 10000
+        installation_notes:
+          type: string
+          nullable: true
+          maxLength: 10000
+        pricing_mode:
+          $ref: '#/components/schemas/PricingModeEnum'
+        pricing_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PricingUnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        fulfillment_type:
+          $ref: '#/components/schemas/FulfillmentTypeEnum'
+        custom_order_enabled:
+          type: boolean
+        customizable_dimensions:
+          type: boolean
+        production_lead_time_days:
+          type: integer
+          maximum: 730
+          minimum: 1
+          nullable: true
+        is_active:
+          type: boolean
+        is_featured:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        sort_order:
+          type: integer
+          minimum: 0
+        seo_title:
+          type: string
+          nullable: true
+          maxLength: 70
+        seo_description:
+          type: string
+          nullable: true
+          maxLength: 170
+        category_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 20
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantWriteRequest'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageWriteRequest'
+    PingSuccess:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HealthData'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - data
+      - meta
+    PricingModeEnum:
+      enum:
+      - fixed
+      - starting_from
+      - per_unit
+      - per_meter
+      - per_square_meter
+      - quote_required
+      type: string
+      description: |-
+        * `fixed` - Fixed
+        * `starting_from` - Starting From
+        * `per_unit` - Per Unit
+        * `per_meter` - Per Meter
+        * `per_square_meter` - Per Square Meter
+        * `quote_required` - Quote Required
+    PricingUnitEnum:
+      enum:
+      - piece
+      - meter
+      - linear_meter
+      - square_meter
+      type: string
+      description: |-
+        * `piece` - Piece
+        * `meter` - Meter
+        * `linear_meter` - Linear Meter
+        * `square_meter` - Square Meter
+    ProductCreateSuccess:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ProductDetail'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - data
+      - meta
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          maxLength: 220
+        short_description:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        technical_specifications:
+          nullable: true
+        care_instructions:
+          type: string
+          nullable: true
+        installation_notes:
+          type: string
+          nullable: true
+        pricing_mode:
+          $ref: '#/components/schemas/PricingModeEnum'
+        pricing_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PricingUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        fulfillment_type:
+          $ref: '#/components/schemas/FulfillmentTypeEnum'
+        custom_order_enabled:
+          type: boolean
+        customizable_dimensions:
+          type: boolean
+        production_lead_time_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        is_active:
+          type: boolean
+        is_featured:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        seo_title:
+          type: string
+          nullable: true
+          maxLength: 70
+        seo_description:
+          type: string
+          nullable: true
+          maxLength: 170
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategorySummary'
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantRead'
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImageRead'
+          readOnly: true
+      required:
+      - categories
+      - id
+      - images
+      - name
+      - pricing_mode
+      - slug
+      - variants
+    ProductDetailSuccess:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ProductDetail'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - data
+      - meta
+    ProductImageRead:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product_variant_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        path:
+          type: string
+          maxLength: 255
+        alt_text:
+          type: string
+          nullable: true
+          maxLength: 255
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        is_primary:
+          type: boolean
+      required:
+      - id
+      - path
+      - product_variant_id
+    ProductUpdateSuccess:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ProductDetail'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - data
+      - meta
+    ProductVariantRead:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          nullable: true
+          maxLength: 160
+        sku:
+          type: string
+          maxLength: 80
+        attributes:
+          nullable: true
+        material:
+          type: string
+          nullable: true
+          maxLength: 160
+        color:
+          type: string
+          nullable: true
+          maxLength: 100
+        finish:
+          type: string
+          nullable: true
+          maxLength: 160
+        thickness:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        width:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        height:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        depth:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        measurement_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MeasurementUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        price:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        compare_at_price:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        is_default:
+          type: boolean
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        inventory:
+          allOf:
+          - $ref: '#/components/schemas/InventoryRead'
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - inventory
+      - sku
+    ReadinessSuccess:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/HealthData'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+      required:
+      - data
+      - meta
+    ResponseMeta:
+      type: object
+      properties:
+        request_id:
+          type: string
+      required:
+      - request_id
+    StatusEnum:
+      enum:
+      - draft
+      - published
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+    StoreProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 220
+        short_description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        description:
+          type: string
+          nullable: true
+          maxLength: 50000
+        technical_specifications:
+          nullable: true
+        care_instructions:
+          type: string
+          nullable: true
+          maxLength: 10000
+        installation_notes:
+          type: string
+          nullable: true
+          maxLength: 10000
+        pricing_mode:
+          $ref: '#/components/schemas/PricingModeEnum'
+        pricing_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/PricingUnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        fulfillment_type:
+          $ref: '#/components/schemas/FulfillmentTypeEnum'
+        custom_order_enabled:
+          type: boolean
+        customizable_dimensions:
+          type: boolean
+        production_lead_time_days:
+          type: integer
+          maximum: 730
+          minimum: 1
+          nullable: true
+        is_active:
+          type: boolean
+        is_featured:
+          type: boolean
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        sort_order:
+          type: integer
+          minimum: 0
+        seo_title:
+          type: string
+          nullable: true
+          maxLength: 70
+        seo_description:
+          type: string
+          nullable: true
+          maxLength: 170
+        category_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 20
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantWriteRequest'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageWriteRequest'
+      required:
+      - custom_order_enabled
+      - customizable_dimensions
+      - fulfillment_type
+      - is_active
+      - is_featured
+      - name
+      - pricing_mode
+      - slug
+      - status
+      - variants
+    VariantWriteRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          nullable: true
+          maxLength: 160
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 80
+        attributes:
+          nullable: true
+        material:
+          type: string
+          nullable: true
+          maxLength: 160
+        color:
+          type: string
+          nullable: true
+          maxLength: 100
+        finish:
+          type: string
+          nullable: true
+          maxLength: 160
+        thickness:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        width:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        height:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        depth:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        measurement_unit:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/MeasurementUnitEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        price:
+          type: integer
+          minimum: 0
+          nullable: true
+        compare_at_price:
+          type: integer
+          minimum: 0
+          nullable: true
+        is_default:
+          type: boolean
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          minimum: 0
+        inventory:
+          allOf:
+          - $ref: '#/components/schemas/InventoryWriteRequest'
+          nullable: true

@@ -1,0 +1,68 @@
+# RV Wood Django backend
+
+Django + Django REST Framework is the intended primary RV Wood backend. Laravel remains historical/parity/rollback reference during migration.
+
+## Runtime
+
+- Python 3.12
+- Django 5.2 LTS
+- Django REST Framework 3.17
+- uv with committed `uv.lock`
+- PostgreSQL 17 and Redis 7 for real development/production
+
+## Install
+
+```bash
+cd django
+cp .env.example .env
+uv sync --frozen
+```
+
+Update local environment values without committing secrets.
+
+## Run locally
+
+The application maps the existing PostgreSQL schema and does not create it.
+
+```bash
+uv run python manage.py check
+uv run python manage.py runserver 0.0.0.0:8001
+```
+
+The container defaults to local settings for the repository's development Compose service. Production must set `DJANGO_SETTINGS_MODULE=rvwood.settings.production` and provide a strong secret, exact hosts, `DATABASE_URL`, and `REDIS_URL`.
+
+## Quality checks
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
+uv run python manage.py check
+uv run python manage.py spectacular --file /tmp/rvwood-openapi.yaml --validate
+diff -u openapi.yaml /tmp/rvwood-openapi.yaml
+npx --yes @stoplight/spectral-cli lint openapi.yaml --ruleset ../.spectral.yaml
+```
+
+SQLite tests use `rvwood.settings.test` and explicitly manage isolated tables. PostgreSQL-marked tests skip when PostgreSQL is unavailable.
+
+## Database ownership
+
+**Current:** Laravel migrations own the shared schema; Django models are unmanaged outside tests.
+
+**Target:** Django becomes the sole schema owner only after the documented PostgreSQL clone, fingerprint, migration-baseline, and fake-application verification. Never run Django migrations against the shared database during the current phase.
+
+## Current API
+
+- `GET /up`
+- `GET /ready`
+- `GET /api/v1/ping`
+- `POST /api/v1/admin/products`
+- `GET /api/v1/admin/products/{product}`
+- `PATCH /api/v1/admin/products/{product}`
+
+See [architecture](docs/architecture/DJANGO-ARCHITECTURE.md) and [implementation records](docs/implementation/README.md).
+
+## Production limitations
+
+Admin endpoints currently have no authentication or RBAC and are not production-secure. PostgreSQL concurrency/schema parity, Redis readiness, Docker runtime, uploads, list/search, and later modules remain unvalidated or deferred.
