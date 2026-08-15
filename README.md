@@ -10,26 +10,42 @@ Django + Django REST Framework is the intended primary RV Wood backend. Laravel 
 - uv with committed `uv.lock`
 - PostgreSQL 17 and Redis 7 for real development/production
 
-## Install
+## Native development
 
 ```bash
-cd django
-cp .env.example .env
 uv sync --frozen
-```
-
-Update local environment values without committing secrets.
-
-## Run locally
-
-The application maps the existing PostgreSQL schema and does not create it.
-
-```bash
+cp .env.example .env
+uv run pytest
 uv run python manage.py check
 uv run python manage.py runserver 0.0.0.0:8001
 ```
 
-The container defaults to local settings for the repository's development Compose service. Production must set `DJANGO_SETTINGS_MODULE=rvwood.settings.production` and provide a strong secret, exact hosts, `DATABASE_URL`, and `REDIS_URL`.
+Update local environment values without committing secrets. Native development expects PostgreSQL on `127.0.0.1:5432` by default. Redis may run on `127.0.0.1:6379`, or set `REDIS_URL=` to use Django's process-local in-memory cache.
+
+The application maps the existing PostgreSQL schema and does not create it. See [Django infrastructure](docs/architecture/DJANGO-INFRASTRUCTURE.md) before configuring a development database.
+
+## Docker Compose development
+
+The repository includes Django, PostgreSQL 17, and Redis 7 services. Compose injects container-specific database and cache URLs that use the `postgres` and `redis` service names.
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+The API is available at `http://127.0.0.1:8001`. Useful commands:
+
+```bash
+docker compose logs -f django-app
+docker compose ps
+docker compose down
+```
+
+`docker compose down` stops the services without deleting PostgreSQL or Redis data. Deleting named volumes is intentionally not part of the normal workflow.
+
+An empty Compose PostgreSQL volume does not contain the approved STEP 01 schema, so health endpoints can work while Product APIs cannot. Restore a schema-ready development database until the dedicated Django schema-ownership transition is complete.
+
+The container defaults to local settings. Production must set `DJANGO_SETTINGS_MODULE=rvwood.settings.production` and provide a strong secret, exact hosts, `DATABASE_URL`, and `REDIS_URL`.
 
 ## Quality checks
 
@@ -41,7 +57,7 @@ uv run mypy .
 uv run python manage.py check
 uv run python manage.py spectacular --file /tmp/rvwood-openapi.yaml --validate
 diff -u openapi.yaml /tmp/rvwood-openapi.yaml
-npx --yes @stoplight/spectral-cli lint openapi.yaml --ruleset ../.spectral.yaml
+npx --yes @stoplight/spectral-cli lint openapi.yaml --ruleset .spectral.yaml
 ```
 
 SQLite tests use `rvwood.settings.test` and explicitly manage isolated tables. PostgreSQL-marked tests skip when PostgreSQL is unavailable.
@@ -61,7 +77,7 @@ SQLite tests use `rvwood.settings.test` and explicitly manage isolated tables. P
 - `GET /api/v1/admin/products/{product}`
 - `PATCH /api/v1/admin/products/{product}`
 
-See [architecture](docs/architecture/DJANGO-ARCHITECTURE.md) and [implementation records](docs/implementation/README.md).
+See [architecture](docs/architecture/DJANGO-ARCHITECTURE.md), [infrastructure](docs/architecture/DJANGO-INFRASTRUCTURE.md), and [implementation records](docs/implementation/README.md).
 
 ## Production limitations
 
