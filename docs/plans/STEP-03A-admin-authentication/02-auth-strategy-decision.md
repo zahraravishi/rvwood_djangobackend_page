@@ -4,7 +4,7 @@ Status: PLANNED
 
 ## Goal
 
-Select and document the smallest secure authentication strategy for RV Wood administrators.
+Validate and finalize the approved Django-session strategy for RV Wood administrators.
 
 ## Why this phase exists
 
@@ -14,9 +14,13 @@ The mechanism determines browser credential storage, CSRF obligations, revocatio
 
 Use the accepted phase 01 audit, current same-origin Next.js/BFF direction, DRF boundary, production settings, and deployment constraints.
 
+## Approved direction
+
+The full migration roadmap selects Django session authentication through the same-origin Next.js BFF. The browser stores only HttpOnly session credentials; unsafe requests use CSRF protection. PostgreSQL-backed Django sessions may use Redis acceleration, but no background worker is required.
+
 ## Tasks
 
-Evaluate at minimum:
+Use the following alternatives to validate the selected direction and record why they are rejected for this topology:
 
 - Django session authentication.
 - DRF token authentication.
@@ -40,7 +44,7 @@ Do not select JWT simply because it is popular.
 
 ## Decisions Required
 
-Record one selected mechanism, rejected alternatives, rationale, credential transport/storage, lifecycle, revocation model, CSRF model, and production assumptions. The decision must be made before dependent phases are implemented.
+Record the Django-session mechanism, rejected alternatives, rationale, credential transport/storage, lifecycle, revocation model, CSRF model, and production assumptions. Finalize session backend and cookie details. A different mechanism requires stopping and obtaining roadmap approval before dependent phases are implemented.
 
 ## Scope
 
@@ -54,7 +58,7 @@ Customer identity, permissions, business roles, MFA, social login, and password 
 
 - The comparison uses explicit project evidence.
 - Security and operational tradeoffs are recorded.
-- The selected mechanism has a complete login/logout/me lifecycle.
+- Django sessions have a complete login/logout/me lifecycle.
 - Browser and non-browser behavior are unambiguous.
 - No secret is designed for browser-readable storage unless explicitly justified and reviewed.
 

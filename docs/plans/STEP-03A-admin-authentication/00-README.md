@@ -20,13 +20,26 @@ STEP 03A does **not** yet answer:
 
 Authorization belongs to **STEP 03B — RBAC / Permissions**.
 
+## Relationship to the full migration roadmap
+
+This package is the detailed Django implementation plan for **MIG-03A — Admin Authentication** in `../django-full-migration/20-prioritized-migration-roadmap.md`.
+
+The full migration roadmap resolves two choices that were open when this package was first written:
+
+- use Django session authentication through the same-origin Next.js BFF, with HttpOnly cookies and CSRF protection;
+- use one project-wide custom Django User that supports the admin email/password identity in STEP 03A and can later support nullable mobile/OTP identity in MIG-08.
+
+STEP 03A remains admin-only. It does not implement customer OTP or frontend business pages. It applies the minimal active/staff identity gate needed to reject anonymous and non-admin identities, but action-level Product authorization remains MIG-03B.
+
+If the architecture audit discovers evidence that makes either selected direction unsafe, stop and return the conflict for roadmap approval instead of silently selecting a different strategy.
+
 ## Global rules
 
 - Django is the primary and future sole backend.
 - Laravel is historical/parity/rollback reference only.
 - Work only in the independent Django repository.
 - Do not modify Laravel or the frontend.
-- Do not start STEP 03B or STEP 02B.
+- Do not start MIG-03B/STEP 03B or STEP 02B.
 - Do not add unrelated functionality.
 - Do not stage, commit, or push during implementation until review.
 - Preserve existing success/error envelopes and request-ID behavior.

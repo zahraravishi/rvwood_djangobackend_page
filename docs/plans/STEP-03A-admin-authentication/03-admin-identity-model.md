@@ -4,7 +4,7 @@ Status: PLANNED
 
 ## Goal
 
-Choose the minimal Django identity representation required to authenticate administrators.
+Finalize the approved project-wide custom Django identity representation required to authenticate administrators now and support customer identity later.
 
 ## Why this phase exists
 
@@ -14,15 +14,15 @@ The User model is an early, schema-sensitive Django decision. Changing it after 
 
 Use the selected authentication strategy, current installed apps/migrations, legacy schema router, and Django's native auth capabilities.
 
+## Approved direction
+
+Use one custom Django User from the first auth migration. STEP 03A uses email/password for administrators. The same identity may later use a nullable normalized mobile for customer OTP in MIG-08; customer authentication and profile behavior remain out of scope here.
+
 ## Tasks
 
-Evaluate:
+Record why Django's built-in User and a dedicated administrator identity model are rejected relative to the approved unified custom User.
 
-- Django's built-in User model.
-- A project-specific custom User model.
-- A dedicated administrator identity model.
-
-Consider only identity concepts needed for authentication:
+Define only approved identity concepts:
 
 - ID.
 - Email or chosen login identifier.
@@ -31,27 +31,29 @@ Consider only identity concepts needed for authentication:
 - `is_staff`.
 - `is_superuser`.
 - Created and updated timestamps where justified.
+- Nullable normalized mobile reserved for the later customer identity slice.
+- Optional legacy Laravel user reference only if the data audit proves it necessary.
 
 Confirm how username/email uniqueness, normalization, manager behavior, admin provisioning, and authentication backends would work.
 
 ## Decisions Required
 
-Record the selected model, login identifier, uniqueness/case policy, inactive-account behavior, migration implications, and whether `AUTH_USER_MODEL` is required.
+Record the custom User model, admin email login identifier, email/mobile uniqueness and normalization policy, inactive-account behavior, migration implications, and `AUTH_USER_MODEL` configuration.
 
 ## Scope
 
-Minimal administrator identity and Django authentication compatibility.
+Project-wide identity schema and administrator authentication compatibility. Only the administrator lifecycle is implemented in STEP 03A.
 
 ## Out of Scope
 
-Profiles, names not required for identity, phone numbers, departments, avatars, preferences, audit history, business roles, and customer identity.
+Profiles, departments, avatars, preferences, audit history, business roles, customer OTP/login/profile behavior, and phone-dependent business behavior. The nullable mobile identity field itself is approved because changing `AUTH_USER_MODEL` later is unsafe.
 
 ## Validation / Acceptance Criteria
 
 - No speculative business fields are introduced.
 - The decision is compatible with first-admin provisioning.
 - The migration impact is explicit.
-- Custom User selection, if chosen, is justified as an early irreversible-sensitive choice.
+- The custom User is justified as an early irreversible-sensitive choice and does not implement customer behavior early.
 - Future RBAC can reference the identity without embedding roles into it.
 
 ## Deliverable

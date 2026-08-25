@@ -34,7 +34,7 @@ Define the shared DRF authentication boundary, authenticated identity availabili
 
 ## Decisions Required
 
-Decide whether all active authenticated admin identities pass STEP 03A or whether only Django-native staff status is the minimal identity gate. Do not introduce role/action permissions.
+Require the approved minimal identity gate: authenticated, active, and `is_staff`. Do not introduce role/action permissions.
 
 ## Scope
 

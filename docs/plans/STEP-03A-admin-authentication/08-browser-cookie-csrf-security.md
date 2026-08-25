@@ -16,7 +16,7 @@ Phase 02 strategy, phase 05 endpoint contract, production cookie/HTTPS settings,
 
 ## Tasks
 
-For cookie/session-based authentication, specify:
+For the selected Django session authentication, specify:
 
 - HttpOnly, Secure, SameSite, domain, path, and lifetime.
 - CSRF token issuance, storage, request header/form usage, rotation, and failure response.
@@ -24,8 +24,6 @@ For cookie/session-based authentication, specify:
 - Session key rotation at login to prevent fixation.
 - Logout invalidation and cookie clearing.
 - Cross-origin policy and development differences.
-
-For a non-cookie strategy, document equivalent browser storage/transport, XSS exposure, rotation, refresh, revocation, logout, and cross-origin protections.
 
 Do not disable CSRF globally.
 

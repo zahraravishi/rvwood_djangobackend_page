@@ -16,7 +16,7 @@ Use the selected authentication strategy, identity decision, current `data/meta.
 
 ## Tasks
 
-Specify candidate endpoints:
+Specify the approved endpoints:
 
 - `POST /api/v1/admin/auth/login`
 - `POST /api/v1/admin/auth/logout`

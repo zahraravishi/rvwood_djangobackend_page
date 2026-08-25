@@ -33,7 +33,7 @@ Plan:
 
 ## Decisions Required
 
-Record the exact Django-owned table/app boundary and approved migration commands. Decide whether sessions or token tables are required based on phase 02.
+Record the exact Django-owned table/app boundary and approved migration commands. Django session tables are required by the selected strategy; token/JWT tables are not.
 
 ## Scope
 
